@@ -1,101 +1,242 @@
-import Image from "next/image";
+"use client";
+
+import { useState, useEffect } from "react";
+import { Toaster } from "react-hot-toast";
+import { motion, AnimatePresence } from "framer-motion";
+import { EventManagement } from "@/components/EventManagement";
+import { PlayerManagement } from "@/components/PlayerManagement";
+import { TeamDraw } from "@/components/TeamDraw";
+import { TeamsBoard } from "@/components/TeamsBoard";
+import { GameManagement } from "@/components/GameManagement";
+import { Leaderboard } from "@/components/Leaderboard";
+import { Settings } from "@/components/Settings";
+import { useEventStore } from "@/stores/eventStore";
+import {
+  Calendar,
+  Users,
+  Shuffle,
+  Trophy,
+  Gamepad2,
+  Award,
+  Settings as SettingsIcon,
+} from "lucide-react";
+
+const tabs = [
+  {
+    id: "events",
+    label: "Eventos",
+    component: EventManagement,
+    icon: Calendar,
+    color: "purple",
+  },
+  {
+    id: "players",
+    label: "Jugadores",
+    component: PlayerManagement,
+    icon: Users,
+    color: "green",
+  },
+  {
+    id: "draw",
+    label: "Sorteo",
+    component: TeamDraw,
+    icon: Shuffle,
+    color: "blue",
+  },
+  {
+    id: "teams",
+    label: "Equipos",
+    component: TeamsBoard,
+    icon: Trophy,
+    color: "yellow",
+  },
+  {
+    id: "games",
+    label: "Juegos",
+    component: GameManagement,
+    icon: Gamepad2,
+    color: "purple",
+  },
+  {
+    id: "leaderboard",
+    label: "Posiciones",
+    component: Leaderboard,
+    icon: Award,
+    color: "red",
+  },
+  {
+    id: "settings",
+    label: "Configuración",
+    component: Settings,
+    icon: SettingsIcon,
+    color: "gray",
+  },
+];
 
 export default function Home() {
-  return (
-    <div className="grid grid-rows-[20px_1fr_20px] items-center justify-items-center min-h-screen p-8 pb-20 gap-16 sm:p-20 font-[family-name:var(--font-geist-sans)]">
-      <main className="flex flex-col gap-8 row-start-2 items-center sm:items-start">
-        <Image
-          className="dark:invert"
-          src="https://nextjs.org/icons/next.svg"
-          alt="Next.js logo"
-          width={180}
-          height={38}
-          priority
-        />
-        <ol className="list-inside list-decimal text-sm text-center sm:text-left font-[family-name:var(--font-geist-mono)]">
-          <li className="mb-2">
-            Get started by editing{" "}
-            <code className="bg-black/[.05] dark:bg-white/[.06] px-1 py-0.5 rounded font-semibold">
-              src/app/page.tsx
-            </code>
-            .
-          </li>
-          <li>Save and see your changes instantly.</li>
-        </ol>
+  const [activeTab, setActiveTab] = useState("events");
+  const { events, currentEventId, getCurrentEvent } = useEventStore();
 
-        <div className="flex gap-4 items-center flex-col sm:flex-row">
-          <a
-            className="rounded-full border border-solid border-transparent transition-colors flex items-center justify-center bg-foreground text-background gap-2 hover:bg-[#383838] dark:hover:bg-[#ccc] text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
+  const hasEvent = events.length > 0 && !!currentEventId;
+  const currentEvent = getCurrentEvent();
+  const hasTeams = currentEvent?.teams.length > 0;
+
+  const ActiveComponent =
+    tabs.find((tab) => tab.id === activeTab)?.component || EventManagement;
+
+  useEffect(() => {
+    const handleFullscreenChange = () => {
+      // Handle fullscreen state changes if needed
+    };
+
+    document.addEventListener("fullscreenchange", handleFullscreenChange);
+    return () =>
+      document.removeEventListener("fullscreenchange", handleFullscreenChange);
+  }, []);
+
+  const containerVariants = {
+    hidden: { opacity: 0 },
+    visible: {
+      opacity: 1,
+      transition: {
+        duration: 0.6,
+        staggerChildren: 0.1,
+      },
+    },
+  };
+
+  const itemVariants = {
+    hidden: { y: 20, opacity: 0 },
+    visible: {
+      y: 0,
+      opacity: 1,
+      transition: { duration: 0.5 },
+    },
+  };
+
+  return (
+    <>
+      <div className="min-h-screen bg-gradient-to-br from-blue-200 via-indigo-100 to-slate-200">
+        {/* Current Event Badge */}
+        {currentEvent && (
+          <motion.div
+            initial={{ opacity: 0, y: -20 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="fixed top-4 right-4 z-50 bg-gradient-to-r from-purple-600 to-indigo-600 text-white px-4 py-2 rounded-full shadow-lg backdrop-blur-lg"
           >
-            <Image
-              className="dark:invert"
-              src="https://nextjs.org/icons/vercel.svg"
-              alt="Vercel logomark"
-              width={20}
-              height={20}
-            />
-            Deploy now
-          </a>
-          <a
-            className="rounded-full border border-solid border-black/[.08] dark:border-white/[.145] transition-colors flex items-center justify-center hover:bg-[#f2f2f2] dark:hover:bg-[#1a1a1a] hover:border-transparent text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 sm:min-w-44"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Read our docs
-          </a>
+            <div className="flex items-center gap-2">
+              <Calendar size={16} />
+              <span className="text-sm font-semibold truncate max-w-48">
+                {currentEvent.name}
+              </span>
+            </div>
+          </motion.div>
+        )}
+
+        {/* Animated background */}
+        <div className="fixed inset-0 overflow-hidden pointer-events-none">
+          <div className="absolute -top-1/2 -left-1/2 w-full h-full bg-gradient-conic from-blue-400/20 via-indigo-400/20 to-cyan-400/20 animate-spin-slow opacity-40"></div>
+          <div className="absolute top-1/4 right-1/4 w-96 h-96 bg-gradient-to-r from-blue-400/15 to-indigo-400/15 rounded-full blur-3xl animate-pulse"></div>
+          <div className="absolute bottom-1/4 left-1/4 w-96 h-96 bg-gradient-to-r from-indigo-400/15 to-cyan-400/15 rounded-full blur-3xl animate-pulse delay-1000"></div>
         </div>
-      </main>
-      <footer className="row-start-3 flex gap-6 flex-wrap items-center justify-center">
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
+
+        {/* Main Content */}
+        <motion.div
+          variants={containerVariants}
+          initial="hidden"
+          animate="visible"
+          className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-12 pb-8"
         >
-          <Image
-            aria-hidden
-            src="https://nextjs.org/icons/file.svg"
-            alt="File icon"
-            width={16}
-            height={16}
-          />
-          Learn
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="https://nextjs.org/icons/window.svg"
-            alt="Window icon"
-            width={16}
-            height={16}
-          />
-          Examples
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="https://nextjs.org/icons/globe.svg"
-            alt="Globe icon"
-            width={16}
-            height={16}
-          />
-          Go to nextjs.org →
-        </a>
-      </footer>
-    </div>
+          {/* Navigation Tabs */}
+          <motion.div variants={itemVariants} className="mb-8">
+            <nav className="flex flex-wrap gap-2 bg-white/60 backdrop-blur-xl rounded-2xl p-2 shadow-lg border border-white/30">
+              {tabs.map((tab) => {
+                const requiresEvent = !["events", "settings"].includes(tab.id);
+                const requiresTeams = [
+                  "teams",
+                  "games",
+                  "leaderboard",
+                ].includes(tab.id);
+                const isDisabled =
+                  (requiresEvent && !hasEvent) || (requiresTeams && !hasTeams);
+                const Icon = tab.icon;
+                console.log({
+                  tab,
+                  isDisabled,
+                });
+                return (
+                  <motion.button
+                    key={tab.id}
+                    whileHover={!isDisabled ? { scale: 1.05, y: -2 } : {}}
+                    whileTap={!isDisabled ? { scale: 0.95 } : {}}
+                    onClick={() => !isDisabled && setActiveTab(tab.id)}
+                    className={`relative px-4 py-3 rounded-xl text-sm font-semibold transition-all duration-300 flex items-center gap-2 ${
+                      activeTab === tab.id
+                        ? `bg-${tab.color}-500 text-white shadow-lg`
+                        : //`bg text-white shadow-lg`
+                        isDisabled
+                        ? "text-gray-400 cursor-not-allowed"
+                        : "text-gray-700 hover:text-gray-900 hover:bg-white/80 hover:shadow-md"
+                    }`}
+                    disabled={isDisabled}
+                  >
+                    <Icon size={16} />
+                    {tab.label}
+                    {activeTab === tab.id && (
+                      <motion.div
+                        layoutId="activeTabIndicator"
+                        className="absolute -inset-1 bg-gradient-to-r from-white/20 to-white/10 rounded-xl blur"
+                      />
+                    )}
+                  </motion.button>
+                );
+              })}
+            </nav>
+          </motion.div>
+
+          {/* Content */}
+          <motion.div variants={itemVariants} className="relative">
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={activeTab}
+                initial={{ opacity: 0, y: 20, scale: 0.95 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                exit={{ opacity: 0, y: -20, scale: 0.95 }}
+                transition={{ duration: 0.3 }}
+              >
+                <ActiveComponent />
+              </motion.div>
+            </AnimatePresence>
+          </motion.div>
+        </motion.div>
+      </div>
+
+      <Toaster
+        position="bottom-right"
+        toastOptions={{
+          className: "backdrop-blur-xl",
+          style: {
+            borderRadius: "12px",
+            boxShadow:
+              "0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04)",
+          },
+        }}
+      />
+
+      <style jsx global>{`
+        @keyframes spin-slow {
+          from {
+            transform: rotate(0deg);
+          }
+          to {
+            transform: rotate(360deg);
+          }
+        }
+
+        .animate-spin-slow {
+          animation: spin-slow 20s linear infinite;
+        }
+      `}</style>
+    </>
   );
 }
