@@ -3,7 +3,7 @@
 import { motion } from 'framer-motion';
 import { useSpectatorSync } from '@/hooks/useSpectatorSync';
 import { useFullscreen } from '@/hooks/useFullscreen';
-import { Users, Trophy, Calendar, Maximize, Minimize, Star } from 'lucide-react';
+import { Users, Trophy, Calendar, Maximize, Minimize } from 'lucide-react';
 
 export default function SpectatorTeamsView() {
   const { currentEvent } = useSpectatorSync();
@@ -71,7 +71,7 @@ export default function SpectatorTeamsView() {
                   initial={{ opacity: 0, y: 50, scale: 0.9 }}
                   animate={{ opacity: 1, y: 0, scale: 1 }}
                   transition={{ delay: index * 0.1, duration: 0.6 }}
-                  className="bg-white/10 backdrop-blur-lg rounded-xl p-4 border border-white/20 shadow-2xl hover:bg-white/15 transition-all duration-300 text-center relative"
+                  className="bg-white/10 backdrop-blur-lg rounded-xl p-4 border border-white/20 shadow-2xl hover:bg-white/15 transition-all duration-300 text-center"
                 >
                   <div className="w-12 h-12 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-full mx-auto mb-3 flex items-center justify-center">
                     <Users size={24} className="text-white" />
@@ -79,16 +79,6 @@ export default function SpectatorTeamsView() {
                   <span className="text-white font-semibold text-base uppercase block">
                     {player.name}
                   </span>
-                  {player.isCaptain && (
-                    <motion.div
-                      initial={{ scale: 0, rotate: -180 }}
-                      animate={{ scale: 1, rotate: 0 }}
-                      transition={{ delay: (index * 0.1) + 0.3, type: "spring", stiffness: 200 }}
-                      className="absolute -top-2 -right-2 w-6 h-6 bg-yellow-500 rounded-full flex items-center justify-center shadow-lg"
-                    >
-                      <Star size={14} fill="white" className="text-white" />
-                    </motion.div>
-                  )}
                 </motion.div>
               ))}
             </div>
@@ -236,21 +226,11 @@ export default function SpectatorTeamsView() {
                     initial={{ opacity: 0, x: -20 }}
                     animate={{ opacity: 1, x: 0 }}
                     transition={{ delay: (index * 0.1) + (playerIndex * 0.05) + 0.3 }}
-                    className="bg-white/20 backdrop-blur-sm rounded-lg p-2 border border-white/30 flex items-center justify-center relative"
+                    className="bg-white/20 backdrop-blur-sm rounded-lg p-2 border border-white/30 flex items-center justify-center"
                   >
                     <span className="text-white font-semibold text-lg text-center uppercase">
                       {player.name}
                     </span>
-                    {player.isCaptain && (
-                      <motion.div
-                        initial={{ scale: 0 }}
-                        animate={{ scale: 1 }}
-                        transition={{ delay: (index * 0.1) + (playerIndex * 0.05) + 0.5, type: "spring", stiffness: 300 }}
-                        className="absolute -top-1 -right-1 w-5 h-5 bg-yellow-500 rounded-full flex items-center justify-center shadow-md"
-                      >
-                        <Star size={12} fill="white" className="text-white" />
-                      </motion.div>
-                    )}
                   </motion.div>
                 ))}
 

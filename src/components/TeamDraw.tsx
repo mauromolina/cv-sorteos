@@ -5,7 +5,8 @@ import { motion } from "framer-motion";
 import { useEventStore } from "@/stores/eventStore";
 import { useToast } from "@/hooks/useToast";
 import { getMaxTeams } from "@/utils/scoreCalculations";
-import { Shuffle, Users, Sparkles } from "lucide-react";
+import { openSpectatorWindow } from "@/utils/spectatorWindow";
+import { Shuffle, Users, Sparkles, Monitor } from "lucide-react";
 
 export function TeamDraw() {
   const [numberOfTeams, setNumberOfTeams] = useState(2);
@@ -88,15 +89,27 @@ export function TeamDraw() {
       transition={{ duration: 0.5 }}
       className="bg-gradient-to-br from-white to-blue-50 rounded-xl shadow-2xl p-6 border border-blue-100"
     >
-      <div className="flex items-center gap-3 mb-6">
-        <motion.div
-          whileHover={{ rotate: 180, scale: 1.1 }}
-          transition={{ duration: 0.6 }}
-          className="p-2 bg-blue-500 rounded-lg"
+      <div className="flex items-center justify-between mb-6">
+        <div className="flex items-center gap-3">
+          <motion.div
+            whileHover={{ rotate: 180, scale: 1.1 }}
+            transition={{ duration: 0.6 }}
+            className="p-2 bg-blue-500 rounded-lg"
+          >
+            <Shuffle className="text-white" size={24} />
+          </motion.div>
+          <h2 className="text-2xl font-bold text-blue-700">Sorteo de Equipos</h2>
+        </div>
+        <motion.button
+          onClick={() => openSpectatorWindow('teams')}
+          whileHover={{ scale: 1.05 }}
+          whileTap={{ scale: 0.95 }}
+          className="flex items-center gap-2 bg-green-500 text-white px-4 py-2 rounded-lg hover:bg-green-600 transition-colors shadow-md"
+          title="Ver sorteo en vivo"
         >
-          <Shuffle className="text-white" size={24} />
-        </motion.div>
-        <h2 className="text-2xl font-bold text-blue-700">Sorteo de Equipos</h2>
+          <Monitor size={20} />
+          Vista en Vivo
+        </motion.button>
       </div>
 
       <div className="space-y-4">
