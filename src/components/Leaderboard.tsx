@@ -127,7 +127,7 @@ export function Leaderboard() {
                   </p>
                   {team && team.players.length > 0 && (
                     <div className="flex flex-wrap gap-1">
-                      {team.players.map((player, idx) => (
+                      {team.players.map((player) => (
                         <span
                           key={player.id}
                           className="text-xs px-2 py-1 rounded-full font-medium"

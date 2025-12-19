@@ -6,7 +6,7 @@ import { useFullscreen } from '@/hooks/useFullscreen';
 import { Users, Trophy, Calendar, Maximize, Minimize, Star } from 'lucide-react';
 
 export default function SpectatorTeamsView() {
-  const { currentEvent, lastSync } = useSpectatorSync();
+  const { currentEvent } = useSpectatorSync();
   const { isFullscreen, toggleFullscreen } = useFullscreen();
 
   if (!currentEvent) {

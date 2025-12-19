@@ -79,7 +79,7 @@ export default function Home() {
 
   const hasEvent = events.length > 0 && !!currentEventId;
   const currentEvent = getCurrentEvent();
-  const hasTeams = currentEvent?.teams.length > 0;
+  const hasTeams = (currentEvent?.teams?.length ?? 0) > 0;
 
   const ActiveComponent =
     tabs.find((tab) => tab.id === activeTab)?.component || EventManagement;

@@ -7,7 +7,7 @@ import { calculateTeamScores } from '@/utils/scoreCalculations';
 import { Trophy, Medal, Award, Target, Calendar, Users, Gamepad2, Maximize, Minimize } from 'lucide-react';
 
 export default function SpectatorLeaderboardView() {
-  const { currentEvent, lastSync } = useSpectatorSync();
+  const { currentEvent } = useSpectatorSync();
   const { isFullscreen, toggleFullscreen } = useFullscreen();
 
   if (!currentEvent || currentEvent.teams.length === 0) {
