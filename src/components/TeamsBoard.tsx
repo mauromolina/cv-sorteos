@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { DragDropContext, Droppable, Draggable, DropResult } from '@hello-pangea/dnd';
 import { useEventStore } from '@/stores/eventStore';
 import { openSpectatorWindow } from '@/utils/spectatorWindow';
-import { Edit2, Check, X, Users, Plus, Monitor, Trash2 } from 'lucide-react';
+import { Edit2, Check, X, Users, Plus, Monitor, Trash2, TrendingUp, Minus, TrendingDown } from 'lucide-react';
 import toast from 'react-hot-toast';
 
 export function TeamsBoard() {
@@ -65,8 +65,34 @@ export function TeamsBoard() {
   };
 
   const saveAddPlayer = () => {
-    if (addingToTeam && newPlayerName.trim()) {
-      addPlayerToTeam(newPlayerName.trim(), addingToTeam);
+    const trimmedName = newPlayerName.trim();
+    if (addingToTeam && trimmedName) {
+      // Verificar si ya existe un jugador con el mismo nombre
+      const existingPlayer = currentEvent?.players.find(
+        player => player.name.toLowerCase() === trimmedName.toLowerCase()
+      );
+      
+      if (existingPlayer) {
+        toast.error(`Ya existe un jugador con el nombre "${trimmedName}"`, {
+          icon: '⚠️',
+          style: {
+            borderRadius: '12px',
+            background: 'linear-gradient(135deg, #ef4444 0%, #dc2626 100%)',
+            color: '#fff',
+          },
+        });
+        return;
+      }
+      
+      addPlayerToTeam(trimmedName, addingToTeam);
+      toast.success(`¡Jugador "${trimmedName}" agregado al equipo!`, {
+        icon: '👤',
+        style: {
+          borderRadius: '12px',
+          background: 'linear-gradient(135deg, #10b981 0%, #059669 100%)',
+          color: '#fff',
+        },
+      });
     }
     setAddingToTeam(null);
     setNewPlayerName('');
@@ -92,6 +118,15 @@ export function TeamsBoard() {
           color: '#fff',
         },
       });
+    }
+  };
+
+  const getLevelIndicator = (level: 1 | 2 | 3 | undefined) => {
+    const playerLevel = level || 2;
+    switch (playerLevel) {
+      case 1: return <TrendingUp size={12} className="text-red-600" />;
+      case 2: return <Minus size={12} className="text-yellow-600" />;
+      case 3: return <TrendingDown size={12} className="text-green-600" />;
     }
   };
 
@@ -203,11 +238,14 @@ export function TeamsBoard() {
                             ref={provided.innerRef}
                             {...provided.draggableProps}
                             {...provided.dragHandleProps}
-                            className={`bg-white py-4 px-4 rounded-md shadow-sm border cursor-move text-center ${
+                            className={`bg-white py-4 px-4 rounded-md shadow-sm border cursor-move text-center relative ${
                               snapshot.isDragging ? 'shadow-lg' : ''
                             } transition-shadow`}
                           >
-                            <span className="text-gray-800 font-extrabold text-base uppercase">{player.name}</span>
+                            <div className="flex items-center justify-center gap-2">
+                              <span className="text-gray-800 font-extrabold text-base uppercase">{player.name}</span>
+                              {getLevelIndicator(player.level)}
+                            </div>
                           </div>
                         )}
                       </Draggable>
@@ -254,13 +292,31 @@ export function TeamsBoard() {
                 )}
               </Droppable>
               
-              <div className="mt-4 flex items-center justify-center">
-                <div className="flex items-center gap-2 bg-gradient-to-r from-blue-500 to-indigo-500 text-white px-3 py-1.5 rounded-full shadow-md">
-                  <Users size={16} />
-                  <span className="font-semibold text-sm">
-                    {team.players.length} jugador{team.players.length !== 1 ? 'es' : ''}
-                  </span>
+              <div className="mt-4 space-y-2">
+                <div className="flex items-center justify-center">
+                  <div className="flex items-center gap-2 bg-gradient-to-r from-blue-500 to-indigo-500 text-white px-3 py-1.5 rounded-full shadow-md">
+                    <Users size={16} />
+                    <span className="font-semibold text-sm">
+                      {team.players.length} jugador{team.players.length !== 1 ? 'es' : ''}
+                    </span>
+                  </div>
                 </div>
+                {team.players.length > 0 && (
+                  <div className="flex items-center justify-center gap-3 text-xs">
+                    <div className="flex items-center gap-1">
+                      <TrendingUp size={12} className="text-red-600" />
+                      <span className="text-red-600 font-medium">{team.players.filter(p => p.level === 1).length}</span>
+                    </div>
+                    <div className="flex items-center gap-1">
+                      <Minus size={12} className="text-yellow-600" />
+                      <span className="text-yellow-600 font-medium">{team.players.filter(p => p.level === 2 || !p.level).length}</span>
+                    </div>
+                    <div className="flex items-center gap-1">
+                      <TrendingDown size={12} className="text-green-600" />
+                      <span className="text-green-600 font-medium">{team.players.filter(p => p.level === 3).length}</span>
+                    </div>
+                  </div>
+                )}
               </div>
             </div>
           ))}

@@ -169,11 +169,12 @@ export function TeamDraw() {
               {currentEvent.players.filter((p) => p.isCaptain).length}
             </li>
             <li>• Máximo de equipos posible: {maxTeams}</li>
-            {currentEvent.players.filter((p) => p.isCaptain).length > 0 ? (
-              <li>• Los capitanes se distribuyen uno por equipo</li>
-            ) : (
-              <li>• Los jugadores se distribuyen aleatoriamente</li>
-            )}
+            <li>
+              • Niveles: Alto({currentEvent.players.filter(p => p.level === 1).length}), 
+              Medio({currentEvent.players.filter(p => p.level === 2 || !p.level).length}), 
+              Bajo({currentEvent.players.filter(p => p.level === 3).length})
+            </li>
+            <li>• Los capitanes y niveles se distribuyen equitativamente</li>
           </ul>
         </motion.div>
 

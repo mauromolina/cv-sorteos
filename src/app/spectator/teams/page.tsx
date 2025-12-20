@@ -70,8 +70,15 @@ export default function SpectatorTeamsView() {
                   key={player.id}
                   initial={{ opacity: 0, y: 50, scale: 0.9 }}
                   animate={{ opacity: 1, y: 0, scale: 1 }}
-                  transition={{ delay: index * 0.1, duration: 0.6 }}
-                  className="bg-white/10 backdrop-blur-lg rounded-xl p-4 border border-white/20 shadow-2xl hover:bg-white/15 transition-all duration-300 text-center"
+                  transition={{ delay: index * 0.02, duration: 0.25 }}
+                  whileHover={{ 
+                    scale: 1.05,
+                    transition: { 
+                      duration: 0.2,
+                      ease: "easeOut"
+                    }
+                  }}
+                  className="bg-white/10 backdrop-blur-lg rounded-xl p-4 border border-white/20 shadow-2xl hover:bg-white/15 transition-all duration-300 text-center cursor-pointer"
                 >
                   <div className="w-12 h-12 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-full mx-auto mb-3 flex items-center justify-center">
                     <Users size={24} className="text-white" />
@@ -225,8 +232,15 @@ export default function SpectatorTeamsView() {
                     key={player.id}
                     initial={{ opacity: 0, x: -20 }}
                     animate={{ opacity: 1, x: 0 }}
-                    transition={{ delay: (index * 0.1) + (playerIndex * 0.05) + 0.3 }}
-                    className="bg-white/20 backdrop-blur-sm rounded-lg p-2 border border-white/30 flex items-center justify-center"
+                    transition={{ delay: (index * 0.02) + (playerIndex * 0.02) + 0.15, duration: 0.25 }}
+                    whileHover={{ 
+                      scale: 1.05,
+                      transition: { 
+                        duration: 0.2,
+                        ease: "easeOut"
+                      }
+                    }}
+                    className="bg-white/20 backdrop-blur-sm rounded-lg p-2 border border-white/30 flex items-center justify-center cursor-pointer"
                   >
                     <span className="text-white font-semibold text-lg text-center uppercase">
                       {player.name}

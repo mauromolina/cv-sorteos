@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { motion } from 'framer-motion';
 import { useEventStore } from '@/stores/eventStore';
 import { useToast } from '@/hooks/useToast';
-import { Plus, Trash2, Edit2, Check, X, Users, Star } from 'lucide-react';
+import { Plus, Trash2, Edit2, Check, X, Users, Star, TrendingUp, Minus, TrendingDown } from 'lucide-react';
 
 export function PlayerManagement() {
   const [newPlayerName, setNewPlayerName] = useState('');
@@ -19,6 +19,7 @@ export function PlayerManagement() {
     removePlayer,
     updatePlayer,
     togglePlayerCaptain,
+    updatePlayerLevel,
   } = useEventStore();
 
   const currentEvent = getCurrentEvent();
@@ -26,9 +27,20 @@ export function PlayerManagement() {
   if (!currentEvent) return null;
 
   const handleAddPlayer = () => {
-    if (newPlayerName.trim()) {
-      addPlayer(newPlayerName.trim());
-      showSuccess(`¡Jugador "${newPlayerName.trim()}" agregado exitosamente!`, { icon: '👤' });
+    const trimmedName = newPlayerName.trim();
+    if (trimmedName) {
+      // Verificar si ya existe un jugador con el mismo nombre (sin case-sensitive)
+      const existingPlayer = currentEvent?.players.find(
+        player => player.name.toLowerCase() === trimmedName.toLowerCase()
+      );
+      
+      if (existingPlayer) {
+        showWarning(`Ya existe un jugador con el nombre "${trimmedName}"`, { icon: '⚠️' });
+        return;
+      }
+      
+      addPlayer(trimmedName);
+      showSuccess(`¡Jugador "${trimmedName}" agregado exitosamente!`, { icon: '👤' });
       setNewPlayerName('');
     }
   };
@@ -39,8 +51,19 @@ export function PlayerManagement() {
   };
 
   const saveEdit = () => {
-    if (editingPlayer && editName.trim()) {
-      updatePlayer(editingPlayer, editName.trim());
+    const trimmedName = editName.trim();
+    if (editingPlayer && trimmedName) {
+      // Verificar si ya existe otro jugador con el mismo nombre (excluyendo el actual)
+      const existingPlayer = currentEvent?.players.find(
+        player => player.id !== editingPlayer && player.name.toLowerCase() === trimmedName.toLowerCase()
+      );
+      
+      if (existingPlayer) {
+        showWarning(`Ya existe un jugador con el nombre "${trimmedName}"`, { icon: '⚠️' });
+        return;
+      }
+      
+      updatePlayer(editingPlayer, trimmedName);
       showSuccess('¡Nombre actualizado correctamente!', { icon: '✏️' });
     }
     setEditingPlayer(null);
@@ -50,6 +73,30 @@ export function PlayerManagement() {
   const cancelEdit = () => {
     setEditingPlayer(null);
     setEditName('');
+  };
+
+  const getLevelIcon = (level: 1 | 2 | 3) => {
+    switch (level) {
+      case 1: return <TrendingUp size={16} className="text-red-600" />;
+      case 2: return <Minus size={16} className="text-yellow-600" />;
+      case 3: return <TrendingDown size={16} className="text-green-600" />;
+    }
+  };
+
+  const getLevelColor = (level: 1 | 2 | 3) => {
+    switch (level) {
+      case 1: return "bg-red-100 text-red-700 border-red-300";
+      case 2: return "bg-yellow-100 text-yellow-700 border-yellow-300";
+      case 3: return "bg-green-100 text-green-700 border-green-300";
+    }
+  };
+
+  const getLevelText = (level: 1 | 2 | 3) => {
+    switch (level) {
+      case 1: return "Alto";
+      case 2: return "Medio";
+      case 3: return "Bajo";
+    }
   };
 
   return (
@@ -135,7 +182,7 @@ export function PlayerManagement() {
               </div>
             ) : (
               <>
-                <div className="flex items-center gap-2 flex-1">
+                <div className="flex items-center gap-3 flex-1">
                   <span className="text-gray-800 font-medium">{player.name}</span>
                   {player.isCaptain && (
                     <motion.div
@@ -147,8 +194,28 @@ export function PlayerManagement() {
                       <Star size={18} fill="currentColor" />
                     </motion.div>
                   )}
+                  <div className={`px-2 py-1 rounded-md border text-xs font-medium flex items-center gap-1 ${getLevelColor(player.level || 2)}`}>
+                    {getLevelIcon(player.level || 2)}
+                    {getLevelText(player.level || 2)}
+                  </div>
                 </div>
-                <div className="flex gap-2">
+                <div className="flex gap-1">
+                  {/* Selector de nivel */}
+                  <select
+                    value={player.level || 2}
+                    onChange={(e) => {
+                      const newLevel = Number(e.target.value) as 1 | 2 | 3;
+                      updatePlayerLevel(player.id, newLevel);
+                      showSuccess(`Nivel de ${player.name}: ${getLevelText(newLevel)}`, { icon: '📊' });
+                    }}
+                    className="p-1 text-xs border border-gray-300 rounded focus:outline-none focus:ring-1 focus:ring-green-500 text-gray-700 bg-white"
+                    title="Cambiar nivel"
+                  >
+                    <option value={1}>Alto</option>
+                    <option value={2}>Medio</option>
+                    <option value={3}>Bajo</option>
+                  </select>
+                  
                   <motion.button
                     onClick={() => {
                       togglePlayerCaptain(player.id);
@@ -168,7 +235,7 @@ export function PlayerManagement() {
                     }`}
                     title={player.isCaptain ? "Remover capitanía" : "Hacer capitán"}
                   >
-                    <Star size={18} fill={player.isCaptain ? "currentColor" : "none"} />
+                    <Star size={16} fill={player.isCaptain ? "currentColor" : "none"} />
                   </motion.button>
                   <motion.button
                     onClick={() => startEdit(player.id, player.name)}
@@ -176,7 +243,7 @@ export function PlayerManagement() {
                     whileTap={{ scale: 0.9 }}
                     className="p-2 text-blue-600 hover:text-blue-800 hover:bg-blue-100 rounded-lg transition-colors"
                   >
-                    <Edit2 size={18} />
+                    <Edit2 size={16} />
                   </motion.button>
                   <motion.button
                     onClick={() => {
@@ -187,7 +254,7 @@ export function PlayerManagement() {
                     whileTap={{ scale: 0.9 }}
                     className="p-2 text-red-600 hover:text-red-800 hover:bg-red-100 rounded-lg transition-colors"
                   >
-                    <Trash2 size={18} />
+                    <Trash2 size={16} />
                   </motion.button>
                 </div>
               </>
@@ -216,22 +283,41 @@ export function PlayerManagement() {
           transition={{ delay: 0.3 }}
           className="mt-6 p-4 bg-green-50 rounded-xl border border-green-200"
         >
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2 text-green-700">
-              <Users size={20} />
-              <span className="font-semibold">
-                Total: {currentEvent.players.length} jugador{currentEvent.players.length !== 1 ? 'es' : ''}
-              </span>
+          <div className="space-y-2">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2 text-green-700">
+                <Users size={20} />
+                <span className="font-semibold">
+                  Total: {currentEvent.players.length} jugador{currentEvent.players.length !== 1 ? 'es' : ''}
+                </span>
+              </div>
+              <div className="flex items-center gap-2 text-yellow-700">
+                <Star size={18} fill="currentColor" />
+                <span className="font-semibold">
+                  {currentEvent.players.filter(p => p.isCaptain).length} capitán{currentEvent.players.filter(p => p.isCaptain).length !== 1 ? 'es' : ''}
+                </span>
+              </div>
             </div>
-            <div className="flex items-center gap-2 text-yellow-700">
-              <Star size={18} fill="currentColor" />
-              <span className="font-semibold">
-                {currentEvent.players.filter(p => p.isCaptain).length} capitán{currentEvent.players.filter(p => p.isCaptain).length !== 1 ? 'es' : ''}
-              </span>
+            
+            <div className="flex items-center justify-between text-sm">
+              <div className="flex items-center gap-3">
+                <div className="flex items-center gap-1">
+                  <TrendingUp size={14} className="text-red-600" />
+                  <span className="text-red-700 font-medium">Alto: {currentEvent.players.filter(p => p.level === 1).length}</span>
+                </div>
+                <div className="flex items-center gap-1">
+                  <Minus size={14} className="text-yellow-600" />
+                  <span className="text-yellow-700 font-medium">Medio: {currentEvent.players.filter(p => p.level === 2 || !p.level).length}</span>
+                </div>
+                <div className="flex items-center gap-1">
+                  <TrendingDown size={14} className="text-green-600" />
+                  <span className="text-green-700 font-medium">Bajo: {currentEvent.players.filter(p => p.level === 3).length}</span>
+                </div>
+              </div>
             </div>
           </div>
           <div className="mt-2 text-sm text-gray-600">
-            💡 Los capitanes se distribuyen automáticamente entre equipos en el sorteo
+            💡 Los capitanes y niveles se distribuyen equitativamente en el sorteo
           </div>
         </motion.div>
       )}

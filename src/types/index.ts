@@ -2,6 +2,7 @@ export interface Player {
   id: string;
   name: string;
   isCaptain?: boolean;
+  level?: 1 | 2 | 3; // 1: Alto, 2: Medio, 3: Bajo
 }
 
 export interface Team {

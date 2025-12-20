@@ -17,6 +17,7 @@ interface EventStore {
   removePlayer: (playerId: string) => void;
   updatePlayer: (playerId: string, name: string) => void;
   togglePlayerCaptain: (playerId: string) => void;
+  updatePlayerLevel: (playerId: string, level: 1 | 2 | 3) => void;
   
   // Team management
   generateTeams: (numberOfTeams: number) => void;
@@ -39,7 +40,7 @@ const teamColors = [
   '#3b82f6', // blue
   '#10b981', // green
   '#f59e0b', // yellow
-  '#8b5cf6', // purple
+  '#ec4899', // pink
   '#f97316', // orange
   '#06b6d4', // cyan
   '#84cc16', // lime
@@ -95,6 +96,7 @@ export const useEventStore = create<EventStore>()(
         const newPlayer: Player = {
           id: crypto.randomUUID(),
           name,
+          level: 2, // Por defecto nivel medio
         };
 
         set(state => ({
@@ -174,21 +176,60 @@ export const useEventStore = create<EventStore>()(
         }));
       },
 
+      updatePlayerLevel: (playerId: string, level: 1 | 2 | 3) => {
+        const currentEvent = get().getCurrentEvent();
+        if (!currentEvent) return;
+
+        set(state => ({
+          events: state.events.map(event =>
+            event.id === currentEvent.id
+              ? {
+                  ...event,
+                  players: event.players.map(p =>
+                    p.id === playerId ? { ...p, level } : p
+                  ),
+                  teams: event.teams.map(team => ({
+                    ...team,
+                    players: team.players.map(p =>
+                      p.id === playerId ? { ...p, level } : p
+                    ),
+                  })),
+                }
+              : event
+          ),
+        }));
+      },
+
       generateTeams: (numberOfTeams: number) => {
         const currentEvent = get().getCurrentEvent();
         if (!currentEvent || currentEvent.players.length === 0) return;
+
+        const totalPlayers = currentEvent.players.length;
+        
+        // Calcular distribución ideal de jugadores por equipo
+        const playersPerTeam = Math.floor(totalPlayers / numberOfTeams);
+        const extraPlayers = totalPlayers % numberOfTeams;
+        
+        // Crear array con la cantidad exacta que debe tener cada equipo
+        const teamSizes: number[] = [];
+        for (let i = 0; i < numberOfTeams; i++) {
+          teamSizes.push(playersPerTeam + (i < extraPlayers ? 1 : 0));
+        }
 
         // Separar capitanes y jugadores regulares
         const captains = currentEvent.players.filter(p => p.isCaptain);
         const regularPlayers = currentEvent.players.filter(p => !p.isCaptain);
 
-        // Mezclar ambos grupos
+        // Separar jugadores regulares por nivel y mezclar
+        const level1Players = [...regularPlayers.filter(p => p.level === 1)].sort(() => Math.random() - 0.5);
+        const level2Players = [...regularPlayers.filter(p => p.level === 2 || !p.level)].sort(() => Math.random() - 0.5);
+        const level3Players = [...regularPlayers.filter(p => p.level === 3)].sort(() => Math.random() - 0.5);
+        
+        // Mezclar capitanes
         const shuffledCaptains = [...captains].sort(() => Math.random() - 0.5);
-        const shuffledRegularPlayers = [...regularPlayers].sort(() => Math.random() - 0.5);
-
-        const teams: Team[] = [];
 
         // Crear equipos
+        const teams: Team[] = [];
         for (let i = 0; i < numberOfTeams; i++) {
           teams.push({
             id: crypto.randomUUID(),
@@ -198,17 +239,40 @@ export const useEventStore = create<EventStore>()(
           });
         }
 
-        // Distribuir capitanes primero (uno por equipo)
+        // PASO 1: Distribuir capitanes primero (uno por equipo si hay suficientes)
         shuffledCaptains.forEach((captain, index) => {
-          const teamIndex = index % numberOfTeams;
-          teams[teamIndex].players.push(captain);
+          if (index < numberOfTeams) {
+            teams[index].players.push(captain);
+          } else {
+            // Si hay más capitanes que equipos, distribuir en round-robin
+            teams[index % numberOfTeams].players.push(captain);
+          }
         });
 
-        // Distribuir jugadores regulares
-        shuffledRegularPlayers.forEach((player, index) => {
-          const teamIndex = index % numberOfTeams;
-          teams[teamIndex].players.push(player);
-        });
+        // PASO 2: Crear cola unificada de jugadores regulares intercalando niveles
+        const allRegularPlayers: Player[] = [];
+        const maxLevelLength = Math.max(level1Players.length, level2Players.length, level3Players.length);
+        
+        for (let i = 0; i < maxLevelLength; i++) {
+          if (i < level1Players.length) allRegularPlayers.push(level1Players[i]);
+          if (i < level2Players.length) allRegularPlayers.push(level2Players[i]);
+          if (i < level3Players.length) allRegularPlayers.push(level3Players[i]);
+        }
+
+        // PASO 3: Distribuir jugadores regulares respetando las cantidades exactas
+        let playerIndex = 0;
+        
+        for (let teamIdx = 0; teamIdx < numberOfTeams; teamIdx++) {
+          const targetSize = teamSizes[teamIdx];
+          const currentSize = teams[teamIdx].players.length;
+          const playersNeeded = targetSize - currentSize;
+          
+          // Agregar los jugadores que faltan para completar el equipo
+          for (let j = 0; j < playersNeeded && playerIndex < allRegularPlayers.length; j++) {
+            teams[teamIdx].players.push(allRegularPlayers[playerIndex]);
+            playerIndex++;
+          }
+        }
 
         set(state => ({
           events: state.events.map(event =>
@@ -323,6 +387,7 @@ export const useEventStore = create<EventStore>()(
         const newPlayer: Player = {
           id: crypto.randomUUID(),
           name: playerName.trim(),
+          level: 2, // Por defecto nivel medio
         };
 
         set(state => ({
